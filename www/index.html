@@ -8,6 +8,40 @@
   <meta name="theme-color" content="#15803d" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
+/* Wadah Running Text Tetap (Sticky/Fixed) */
+.running-text-bar {
+  position: fixed;
+  top: 0; /* Ganti menjadi bottom: 0; jika ingin ditaruh di paling bawah layar */
+  left: 0;
+  width: 100%;
+  background: #065f46; /* Warna hijau islami */
+  color: #ffffff;
+  padding: 8px 0;
+  z-index: 9999; /* Memastikan selalu tampil di lapisan paling depan */
+  overflow: hidden;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Animasi Teks Berjalan */
+.running-text-content {
+  display: inline-block;
+  padding-left: 100%;
+  animation: jalanTeks 18s linear infinite;
+}
+
+@keyframes jalanTeks {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Beri jarak pada body agar konten atas tidak tertutup running text */
+body {
+  padding-top: 40px; /* Ganti menjadi padding-bottom: 40px; jika ditaruh di bawah */
+}
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #f0fdf4; color: #1e293b; padding: 14px 14px 85px 14px; display: flex; justify-content: center; }
     .app-container { width: 100%; max-width: 720px; background: #ffffff; border-radius: 18px; box-shadow: 0 10px 25px rgba(22, 101, 52, 0.12); overflow: hidden; border: 1px solid #dcfce7; }
@@ -100,6 +134,22 @@
   </style>
 </head>
 <body>
+<body>
+
+  <!-- RUNNING TEXT SELALU MUNCUL DI SEMUA MENU -->
+  <div class="running-text-bar">
+    <div class="running-text-content">
+      Selamat Datang di Aplikasi Pembelajaran PAI &amp; Budi Pekerti Kelas 5 SD • Belajar Lebih Mudah, Interaktif, dan Menyenangkan • Jangan Lupa Berdoa Sebelum Belajar!
+    </div>
+  </div>
+
+  <!-- KONTEN MENU / HALAMAN APLIKASI ANDA DI BAWAH SINI -->
+  <div id="halaman-utama">
+    ...
+  </div>
+
+</body>
+
 
 <div class="app-container">
   <header>
