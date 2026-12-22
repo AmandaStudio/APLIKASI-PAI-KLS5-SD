@@ -1,0 +1,68 @@
+name: Build APK APLIKASI-PAI-KLS5-SD
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil Kode Repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instal Capacitor & Buat Project Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Tambahkan Izin Penyimpanan & Audio
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" \/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>\n    <application/' $MANIFEST
+
+      - name: Pasang Ikon Aplikasi (icon.png)
+        run: |
+          if [ -f "icon.png" ]; then
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p android/app/src/main/res/$dir
+              cp icon.png android/app/src/main/res/$dir/ic_launcher.png
+              cp icon.png android/app/src/main/res/$dir/ic_launcher_round.png
+              cp icon.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+            done
+          fi
+
+      - name: Rakitan APK Release
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Tandatangani APK Release (Signed APK)
+        run: |
+          set -e
+          keytool -genkeypair -v -keystore release-key.jks -alias pai-key -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=AmandaStudio, OU=Education, O=AmandaStudio, L=Bekasi, S=Jawa Barat, C=ID"
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 "$UNSIGNED_APK" app-release-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release-key.jks --ks-key-alias pai-key --ks-pass pass:123456 --key-pass pass:123456 --out APLIKASI-PAI-KLS5-SD.apk app-release-aligned.apk
+
+      - name: Unggah Hasil APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: APLIKASI-PAI-KLS5-SD
+          path: APLIKASI-PAI-KLS5-SD.apk
