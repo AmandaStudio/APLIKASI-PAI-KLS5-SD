@@ -1,0 +1,11 @@
+{
+  "name": "aplikasi-pai-kls5-sd",
+  "version": "1.0.0",
+  "description": "PAI & Budi Pekerti Kelas 5 SD - AmandaStudio",
+  "main": "index.js",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
