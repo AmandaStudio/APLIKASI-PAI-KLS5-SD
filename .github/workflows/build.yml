@@ -35,11 +35,9 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" \/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>\n    <queries>\n        <package android:name="com.whatsapp" \/>\n        <package android:name="com.whatsapp.w4b" \/>\n        <intent>\n            <action android:name="android.intent.action.VIEW" \/>\n            <data android:scheme="https" \/>\n        <\/intent>\n    <\/queries>\n    <application/' $MANIFEST
 
-            - name: Konversi & Pasang Ikon serta Splash Screen
+      - name: Konversi & Pasang Ikon serta Splash Screen
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          
-          # 1. Pasang Ikon Aplikasi (Hapus adaptive icon bawaan agar ikon Anda tampil utuh)
           ICON_FILE=$(find . -maxdepth 1 -iname "icon.*" | head -n 1)
           if [ -n "$ICON_FILE" ]; then
             convert "$ICON_FILE" -resize 512x512! icon_fixed.png
@@ -50,8 +48,6 @@ jobs:
               cp icon_fixed.png android/app/src/main/res/$dir/ic_launcher_round.png
             done
           fi
-
-          # 2. Pasang Splash Screen
           SPLASH_FILE=$(find . -maxdepth 1 -iname "splash.*" | head -n 1)
           if [ -n "$SPLASH_FILE" ]; then
             convert "$SPLASH_FILE" -resize 1080x1920^ -gravity center -extent 1080x1920 splash_fixed.png
@@ -62,7 +58,6 @@ jobs:
               cp splash_fixed.png android/app/src/main/res/$dir/splash.png
             done
           fi
-
 
       - name: Rakitan APK Release
         run: |
